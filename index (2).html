@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MORO.GAMES</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0f172a;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+header {
+    background: #1e293b;
+    padding: 25px;
+}
+
+h1 {
+    color: #38bdf8;
+    font-size: clamp(30px, 6vw, 52px);
+    margin: 0;
+}
+
+.subtitle {
+    color: #94a3b8;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    max-width: 1050px;
+    margin: auto;
+    padding: 25px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid #334155;
+    transition: transform .2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card .icon {
+    font-size: 55px;
+}
+
+button, select {
+    padding: 12px 18px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+button {
+    background: #38bdf8;
+    color: #082f49;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:hover {
+    background: #7dd3fc;
+}
+
+select {
+    background: #334155;
+    color: white;
+}
+
+#gameArea {
+    padding: 20px;
+    max-width: 800px;
+    margin: auto;
+}
+
+.controls {
+    margin: 15px 0;
+}
+
+#status {
+    font-size: 24px;
+    margin: 20px;
+    min-height: 35px;
+}
+
+.board3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: min(90vw, 330px);
+    margin: 20px auto;
+}
+
+.cell {
+    background: #334155;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(35px, 10vw, 60px);
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cell:hover {
+    background: #475569;
+}
+
+.cell.x {
+    color: #38bdf8;
+}
+
+.cell.o {
+    color: #fb7185;
+}
+
+.connect {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    background: #2563eb;
+    padding: 10px;
+    border-radius: 15px;
+    width: min(96vw, 490px);
+    margin: 20px auto;
+}
+
+.slot {
+    aspect-ratio: 1;
+    background: #0f172a;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.slot.red {
+    background: #fb7185;
+    animation: drop .3s ease-out;
+}
+
+.slot.yellow {
+    background: #facc15;
+    animation: drop .3s ease-out;
+}
+
+@keyframes drop {
+    from {
+        transform: translateY(-25px);
+        opacity: .3;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.winner {
+    color: #4ade80;
+    animation: celebrate .6s infinite alternate;
+}
+
+@keyframes celebrate {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.13);
+        text-shadow: 0 0 25px #22c55e;
+    }
+}
+
+.winCell {
+    box-shadow: inset 0 0 0 4px #4ade80;
+}
+
+#confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 10;
+}
+
+.particle {
+    position: absolute;
+    top: -30px;
+    width: 12px;
+    height: 18px;
+    animation: fall 2.5s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.scoreboard {
+    background: #1e293b;
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 12px;
+    margin: 10px;
+}
+
+.grid2048 {
+    width: min(92vw, 360px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: #334155;
+    border-radius: 15px;
+    margin: 20px auto;
+    touch-action: none;
+}
+
+.tile {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e293b;
+    font-size: clamp(18px, 5vw, 30px);
+    font-weight: bold;
+}
+
+.arrowControls {
+    display: grid;
+    grid-template-columns: repeat(3, 65px);
+    justify-content: center;
+    gap: 5px;
+}
+
+.arrowControls button {
+    margin: 0;
+}
+
+footer {
+    padding: 30px;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎮 MORO.GAMES</h1>
+    <p class="subtitle">
+        Play Instantly. No Downloads. No Waiting.
+    </p>
+</header>
+
+<section class="games">
+
+    <div class="card">
+        <div class="icon">❌⭕</div>
+        <h2>Tic Tac Toe</h2>
+        <p>Challenge your friends or battle the AI!</p>
+        <button onclick="loadGame('ttt')">PLAY NOW</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🔴🟡</div>
+        <h2>Connect 4</h2>
+        <p>Connect four pieces to become champion!</p>
+        <button onclick="loadGame('connect')">PLAY NOW</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🧩</div>
+        <h2>2048</h2>
+        <p>Combine tiles and reach the legendary 2048!</p>
+        <button onclick="loadGame('2048')">PLAY NOW</button>
+    </div>
+
+</section>
+
+<main id="gameArea">
+    <h2>Choose a game above to begin!</h2>
+</main>
+
+<div id="confetti"></div>
+
+<footer>
+    © MORO.GAMES | Made for Gamers
+</footer>
+
+<script>
+const area = document.getElementById("gameArea");
+const confetti = document.getElementById("confetti");
+
+let activeGame = "";
+let board = [];
+let current = 1;
+let finished = false;
+let thinking = false;
+let gameVersion = 0;
+
+const scores = {
+    ttt: [0, 0],
+    connect: [0, 0]
+};
+
+const TTT_WINS = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+function getMode() {
+    return document.getElementById("mode")?.value || "friend";
+}
+
+function getDifficulty() {
+    return document.getElementById("difficulty")?.value || "easy";
+}
+
+function randomChoice(items) {
+    return items[Math.floor(Math.random() * items.length)];
+}
+
+function celebrate() {
+    confetti.innerHTML = "";
+
+    for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.className = "particle";
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.background = randomChoice([
+            "#38bdf8","#facc15","#fb7185","#4ade80"
+        ]);
+        piece.style.animationDelay = Math.random() * .7 + "s";
+        confetti.appendChild(piece);
+    }
+
+    setTimeout(() => {
+        confetti.innerHTML = "";
+    }, 3500);
+}
+
+function loadGame(name) {
+    gameVersion++;
+    activeGame = name;
+    finished = false;
+    thinking = false;
+    current = 1;
+
+    if (name === "2048") {
+        load2048();
+        return;
+    }
+
+    area.innerHTML = `
+        <h2>${name === "ttt" ? "Tic Tac Toe" : "Connect 4"}</h2>
+
+        <div class="controls">
+            <select id="mode" onchange="resetGame()">
+                <option value="friend">👥 Vs Friend</option>
+                <option value="bot">🤖 Vs Bot</option>
+            </select>
+
+            <select id="difficulty" onchange="resetGame()">
+                <option value="easy">Easy AI</option>
+                <option value="medium">Medium AI</option>
+                <option value="hard">Hard AI</option>
+            </select>
+        </div>
+
+        <div class="scoreboard" id="scoreboard"></div>
+
+        <div id="board"></div>
+
+        <h2 id="status" aria-live="polite"></h2>
+
+        <button onclick="resetGame()">🔄 New Game</button>
+        <button onclick="loadGame('${name}')">Reset Options</button>
+    `;
+
+    resetGame();
+}
+
+function resetGame() {
+    gameVersion++;
+    thinking = false;
+    finished = false;
+    current = 1;
+
+    if (activeGame === "ttt") {
+        board = Array(9).fill(0);
+    } else if (activeGame === "connect") {
+        board = Array.from({length: 6}, () => Array(7).fill(0));
+    }
+
+    render();
+    updateStatus();
+    updateScores();
+}
+
+function updateScores() {
+    const el = document.getElementById("scoreboard");
+    if (!el) return;
+
+    const s = scores[activeGame];
+
+    el.textContent =
+        `🏆 Player 1: ${s[0]} | Player 2/Bot: ${s[1]}`;
+}
+
+function updateStatus(text) {
+    const el = document.getElementById("status");
+    if (!el) return;
+
+    el.classList.remove("winner");
+
+    if (text) {
+        el.textContent = text;
+    } else {
+        const label =
+            activeGame === "ttt"
+                ? (current === 1 ? "X" : "O")
+                : (current === 1 ? "Red" : "Yellow");
+
+        el.textContent =
+            `Player ${current} (${label}) Turn`;
+    }
+}
+
+function render() {
+    if (activeGame === "ttt") renderTTT();
+    if (activeGame === "connect") renderConnect();
+}
+
+function renderTTT() {
+    const el = document.getElementById("board");
+
+    el.className = "board3";
+    el.innerHTML = "";
+
+    board.forEach((value, index) => {
+        const cell = document.createElement("div");
+
+        cell.className =
+            "cell " + (value === 1 ? "x" : value === 2 ? "o" : "");
+
+        cell.textContent =
+            value === 1 ? "X" : value === 2 ? "O" : "";
+
+        cell.onclick = () => playMove(index);
+
+        el.appendChild(cell);
+    });
+}
+
+function renderConnect() {
+    const el = document.getElementById("board");
+
+    el.className = "connect";
+    el.innerHTML = "";
+
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+            const slot = document.createElement("div");
+
+            slot.className = "slot";
+
+            if (board[r][c] === 1) slot.classList.add("red");
+            if (board[r][c] === 2) slot.classList.add("yellow");
+
+            slot.onclick = () => playMove(c);
+
+            el.appendChild(slot);
+        }
+    }
+}
+
+function legalMoves(b = board) {
+    if (activeGame === "ttt") {
+        return b.map((v, i) => v === 0 ? i : -1)
+                .filter(i => i >= 0);
+    }
+
+    return [0,1,2,3,4,5,6].filter(c => b[0][c] === 0);
+}
+
+function placeMove(b, move, player) {
+    if (activeGame === "ttt") {
+        b[move] = player;
+        return;
+    }
+
+    for (let r = 5; r >= 0; r--) {
+        if (b[r][move] === 0) {
+            b[r][move] = player;
+            return;
+        }
+    }
+}
+
+function undoMove(b, move) {
+    if (activeGame === "ttt") {
+        b[move] = 0;
+        return;
+    }
+
+    for (let r = 0; r < 6; r++) {
+        if (b[r][move] !== 0) {
+            b[r][move] = 0;
+            return;
+        }
+    }
+}
+
+function getWinner(b) {
+    if (activeGame === "ttt") {
+        for (const line of TTT_WINS) {
+            const [a, c, d] = line;
+
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) {
+                return b[a];
+            }
+        }
+
+        return 0;
+    }
+
+    const directions = [[0,1],[1,0],[1,1],[1,-1]];
+
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+            const player = b[r][c];
+            if (!player) continue;
+
+            for (const [dr, dc] of directions) {
+                let count = 1;
+
+                for (let k = 1; k < 4; k++) {
+                    const nr = r + dr * k;
+                    const nc = c + dc * k;
+
+                    if (
+                        nr < 0 || nr >= 6 ||
+                        nc < 0 || nc >= 7 ||
+                        b[nr][nc] !== player
+                    ) break;
+
+                    count++;
+                }
+
+                if (count === 4) return player;
+            }
+        }
+    }
+
+    return 0;
+}
+
+function playMove(move) {
+    if (finished || thinking) return;
+
+    if (getMode() === "bot" && current === 2) return;
+
+    makeMove(move);
+}
+
+function makeMove(move) {
+    if (finished || !legalMoves().includes(move)) return;
+
+    placeMove(board, move, current);
+    render();
+
+    const winner = getWinner(board);
+
+    if (winner) {
+        finished = true;
+        scores[activeGame][winner - 1]++;
+        updateScores();
+
+        const name =
+            getMode() === "bot" && winner === 2
+                ? "BOT"
+                : "PLAYER " + winner;
+
+        updateStatus(`🏆 ${name} WINS! 🎉`);
+
+        document.getElementById("status")
+            .classList.add("winner");
+
+        celebrate();
+        return;
+    }
+
+    if (!legalMoves().length) {
+        finished = true;
+        updateStatus("🤝 IT'S A DRAW!");
+        return;
+    }
+
+    current = current === 1 ? 2 : 1;
+    updateStatus();
+
+    if (getMode() === "bot" && current === 2) {
+        thinking = true;
+        updateStatus("🤖 Bot is thinking...");
+
+        const version = gameVersion;
+
+        setTimeout(() => {
+            if (version !== gameVersion || finished) return;
+
+            const move = chooseBotMove();
+
+            thinking = false;
+
+            if (move !== undefined) {
+                makeMove(move);
+            }
+        }, 350);
+    }
+}
+
+function findImmediateMove(player) {
+    for (const move of legalMoves()) {
+        placeMove(board, move, player);
+        const result = getWinner(board);
+        undoMove(board, move);
+
+        if (result === player) return move;
+    }
+
+    return undefined;
+}
+
+function chooseBotMove() {
+    const moves = legalMoves();
+    if (!moves.length) return undefined;
+
+    const difficulty = getDifficulty();
+
+    if (difficulty === "easy") {
+        return randomChoice(moves);
+    }
+
+    const win = findImmediateMove(2);
+    if (win !== undefined) return win;
+
+    const block = findImmediateMove(1);
+    if (block !== undefined) return block;
+
+    if (difficulty === "medium") {
+        if (activeGame === "ttt" && board[4] === 0) return 4;
+
+        if (activeGame === "connect") {
+            const preferred = [3,2,4,1,5,0,6]
+                .filter(c => moves.includes(c));
+
+            return randomChoice(preferred.slice(0, 3));
+        }
+
+        return randomChoice(moves);
+    }
+
+    if (activeGame === "ttt") {
+        return bestTTTMove();
+    }
+
+    return bestConnectMove();
+}
+
+function minimaxTTT(player, depth) {
+    const winner = getWinner(board);
+
+    if (winner === 2) return 10 - depth;
+    if (winner === 1) return depth - 10;
+
+    const moves = legalMoves();
+    if (!moves.length) return 0;
+
+    let best = player === 2 ? -Infinity : Infinity;
+
+    for (const move of moves) {
+        board[move] = player;
+
+        const value =
+            minimaxTTT(player === 2 ? 1 : 2, depth + 1);
+
+        board[move] = 0;
+
+        best = player === 2
+            ? Math.max(best, value)
+            : Math.min(best, value);
+    }
+
+    return best;
+}
+
+function bestTTTMove() {
+    let best = -Infinity;
+    let chosen;
+
+    for (const move of legalMoves()) {
+        board[move] = 2;
+
+        const score = minimaxTTT(1, 0);
+
+        board[move] = 0;
+
+        if (score > best) {
+            best = score;
+            chosen = move;
+        }
+    }
+
+    return chosen;
+}
+
+function evaluateConnect(b) {
+    let score = 0;
+
+    for (let r = 0; r < 6; r++) {
+        if (b[r][3] === 2) score += 5;
+        if (b[r][3] === 1) score -= 5;
+    }
+
+    const directions = [[0,1],[1,0],[1,1],[1,-1]];
+
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+            for (const [dr, dc] of directions) {
+                const values = [];
+
+                for (let k = 0; k < 4; k++) {
+                    const nr = r + dr * k;
+                    const nc = c + dc * k;
+
+                    if (nr < 0 || nr >= 6 || nc < 0 || nc >= 7) break;
+
+                    values.push(b[nr][nc]);
+                }
+
+                if (values.length !== 4) continue;
+
+                const bot = values.filter(v => v === 2).length;
+                const human = values.filter(v => v === 1).length;
+
+                if (bot && human) continue;
+
+                if (bot === 3) score += 50;
+                if (bot === 2) score += 8;
+
+                if (human === 3) score -= 60;
+                if (human === 2) score -= 9;
+            }
+        }
+    }
+
+    return score;
+}
+
+function searchConnect(depth, alpha, beta, player) {
+    const winner = getWinner(board);
+
+    if (winner === 2) return 100000 + depth;
+    if (winner === 1) return -100000 - depth;
+
+    const moves = legalMoves();
+
+    if (!moves.length) return 0;
+    if (depth === 0) return evaluateConnect(board);
+
+    const ordered = [3,2,4,1,5,0,6]
+        .filter(c => moves.includes(c));
+
+    if (player === 2) {
+        let best = -Infinity;
+
+        for (const move of ordered) {
+            placeMove(board, move, 2);
+
+            best = Math.max(
+                best,
+                searchConnect(depth - 1, alpha, beta, 1)
+            );
+
+            undoMove(board, move);
+            alpha = Math.max(alpha, best);
+
+            if (beta <= alpha) break;
+        }
+
+        return best;
+    }
+
+    let best = Infinity;
+
+    for (const move of ordered) {
+        placeMove(board, move, 1);
+
+        best = Math.min(
+            best,
+            searchConnect(depth - 1, alpha, beta, 2)
+        );
+
+        undoMove(board, move);
+        beta = Math.min(beta, best);
+
+        if (beta <= alpha) break;
+    }
+
+    return best;
+}
+
+function bestConnectMove() {
+    const moves = [3,2,4,1,5,0,6]
+        .filter(c => legalMoves().includes(c));
+
+    let best = -Infinity;
+    let chosen = moves[0];
+
+    for (const move of moves) {
+        placeMove(board, move, 2);
+
+        const score = searchConnect(4, -Infinity, Infinity, 1);
+
+        undoMove(board, move);
+
+        if (score > best) {
+            best = score;
+            chosen = move;
+        }
+    }
+
+    return chosen;
+}
+
+/* 2048 GAME */
+
+let grid2048 = [];
+let points2048 = 0;
+let won2048 = false;
+let lost2048 = false;
+
+function load2048() {
+    area.innerHTML = `
+        <h2>🧩 2048</h2>
+
+        <div class="scoreboard">
+            Score: <span id="points">0</span>
+        </div>
+
+        <div class="grid2048" id="grid2048"></div>
+
+        <h3 id="status" aria-live="polite">
+            Combine tiles to reach 2048!
+        </h3>
+
+        <div class="arrowControls">
+            <span></span>
+            <button onclick="move2048('up')">⬆️</button>
+            <span></span>
+
+            <button onclick="move2048('left')">⬅️</button>
+            <button onclick="move2048('down')">⬇️</button>
+            <button onclick="move2048('right')">➡️</button>
+        </div>
+
+        <br>
+        <button onclick="loadGame('2048')">🔄 New Game</button>
+    `;
+
+    grid2048 = Array(16).fill(0);
+    points2048 = 0;
+    won2048 = false;
+    lost2048 = false;
+
+    addTile();
+    addTile();
+    render2048();
+}
+
+function addTile() {
+    const empty = [];
+
+    grid2048.forEach((value, i) => {
+        if (value === 0) empty.push(i);
+    });
+
+    if (!empty.length) return;
+
+    const index = randomChoice(empty);
+    grid2048[index] = Math.random() < .9 ? 2 : 4;
+}
+
+function render2048() {
+    const el = document.getElementById("grid2048");
+    if (!el) return;
+
+    el.innerHTML = "";
+
+    const colors = {
+        2:"#64748b",
+        4:"#0d9488",
+        8:"#0284c7",
+        16:"#7c3aed",
+        32:"#db2777",
+        64:"#ea580c",
+        128:"#ca8a04",
+        256:"#65a30d",
+        512:"#0d9488",
+        1024:"#4f46e5",
+        2048:"#eab308"
+    };
+
+    grid2048.forEach(value => {
+        const tile = document.createElement("div");
+
+        tile.className = "tile";
+        tile.textContent = value || "";
+        tile.style.background = value
+            ? colors[value] || "#16a34a"
+            : "#1e293b";
+
+        el.appendChild(tile);
+    });
+
+    document.getElementById("points").textContent = points2048;
+}
+
+function mergeLine(line) {
+    let values = line.filter(v => v !== 0);
+
+    for (let i = 0; i < values.length - 1; i++) {
+        if (values[i] === values[i + 1]) {
+            values[i] *= 2;
+            points2048 += values[i];
+            values.splice(i + 1, 1);
+        }
+    }
+
+    while (values.length < 4) values.push(0);
+
+    return values;
+}
+
+function move2048(direction) {
+    if (activeGame !== "2048" || lost2048) return;
+
+    const old = [...grid2048];
+
+    for (let line = 0; line < 4; line++) {
+        const indices = [];
+
+        for (let i = 0; i < 4; i++) {
+            let row, col;
+
+            if (direction === "left") {
+                row = line;
+                col = i;
+            } else if (direction === "right") {
+                row = line;
+                col = 3 - i;
+            } else if (direction === "up") {
+                row = i;
+                col = line;
+            } else {
+                row = 3 - i;
+                col = line;
+            }
+
+            indices.push(row * 4 + col);
+        }
+
+        const values = indices.map(i => grid2048[i]);
+        const merged = mergeLine(values);
+
+        indices.forEach((index, i) => {
+            grid2048[index] = merged[i];
+        });
+    }
+
+    if (old.every((v, i) => v === grid2048[i])) return;
+
+    addTile();
+    render2048();
+
+    if (!won2048 && grid2048.includes(2048)) {
+        won2048 = true;
+
+        const status = document.getElementById("status");
+        status.textContent = "🏆 YOU REACHED 2048! KEEP GOING!";
+        status.classList.add("winner");
+
+        celebrate();
+    }
+
+    if (!canMove2048()) {
+        lost2048 = true;
+
+        const status = document.getElementById("status");
+        status.textContent = "GAME OVER! TRY AGAIN!";
+        status.classList.remove("winner");
+    }
+}
+
+function canMove2048() {
+    if (grid2048.includes(0)) return true;
+
+    for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+            const value = grid2048[r * 4 + c];
+
+            if (c < 3 && value === grid2048[r * 4 + c + 1])
+                return true;
+
+            if (r < 3 && value === grid2048[(r + 1) * 4 + c])
+                return true;
+        }
+    }
+
+    return false;
+}
+
+document.addEventListener("keydown", event => {
+    if (activeGame !== "2048") return;
+
+    const directions = {
+        ArrowUp:"up",
+        ArrowDown:"down",
+        ArrowLeft:"left",
+        ArrowRight:"right"
+    };
+
+    if (directions[event.key]) {
+        event.preventDefault();
+        move2048(directions[event.key]);
+    }
+});
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+area.addEventListener("touchstart", event => {
+    if (activeGame !== "2048") return;
+    if (!event.target.closest("#grid2048")) return;
+
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+}, {passive:true});
+
+area.addEventListener("touchend", event => {
+    if (activeGame !== "2048") return;
+    if (!event.target.closest("#grid2048")) return;
+
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        move2048(dx > 0 ? "right" : "left");
+    } else {
+        move2048(dy > 0 ? "down" : "up");
+    }
+}, {passive:true});
+</script>
+
+</body>
+</html>
